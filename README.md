@@ -46,4 +46,5 @@ tests/                          Vitest suites
 - **Evidence scope.** Snippets saved with a URL belong to that profile. Text saved without a URL applies to all of that person's profiles.
 - **Export columns.** `Full Name, User ID, LinkedIn URL, Job ID, Job Title, Match Score`. These were chosen here, since the brief asked for six columns without naming them. Change `EXPORT_COLUMNS` in `src/shared/export.ts` to alter them.
 - **Age and country.** Country is used in the query. Age is stored but not used in matching.
+- **Page collection.** The side panel's "Collect LinkedIn Results From This Page" button reads the organic LinkedIn profile results on the Google search page in the active tab, once per click. Authorization for this was confirmed by the project owner. It does not page through results or visit other pages.
 - **Authorized automated search.** Not implemented. The provider boundary is the `QualificationAnalyzer` interface for analysis; a search-provider adapter would be a separate module alongside `src/core/`.

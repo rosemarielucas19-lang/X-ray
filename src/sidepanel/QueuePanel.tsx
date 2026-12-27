@@ -19,6 +19,7 @@ import {
   skipSearch,
 } from '../core/repository';
 import { useDataVersion, useQuery, useStoredValue } from './hooks';
+import { collectFromActiveTab, type PageResult } from './collect';
 import { Message, Section } from './ui';
 import type { CaptureStatus } from '../extension/chrome-api';
 import { LAST_CAPTURE_KEY } from '../extension/chrome-api';
@@ -129,6 +130,28 @@ export function QueuePanel() {
       });
       await bumpVersion();
     }, 'Could not save links');
+  }
+
+  function collectPage(): void {
+    if (!active) return;
+    void run(async () => {
+      const results: PageResult[] = await collectFromActiveTab();
+      if (results.length === 0) {
+        setNotice({
+          tone: 'info',
+          text: 'No organic LinkedIn profile results found on this page.',
+        });
+        return;
+      }
+      const analyzer = createAnalyzer(await loadSettings());
+      const text = results.map((r) => `${r.url}\n${r.text}`).join('\n\n');
+      const summary = await captureText(db, active.userId, text, analyzer, 'manual');
+      setNotice({
+        tone: 'ok',
+        text: `Collected ${results.length} result(s): ${describeCapture(summary)}.`,
+      });
+      await bumpVersion();
+    }, 'Could not collect from page');
   }
 
   if (!progress) return <p className="text-xs text-slate-500">Loading…</p>;
@@ -247,6 +270,23 @@ export function QueuePanel() {
               ))}
             </ul>
           )}
+        </Section>
+      )}
+
+      {active && (
+        <Section title="Collect from this Google page">
+          <p className="text-[11px] text-slate-500">
+            Reads the LinkedIn profile results on the Google search page in the active tab, once,
+            when you click. It does not visit other pages or result pages.
+          </p>
+          <button
+            type="button"
+            className="btn-secondary w-full"
+            disabled={busy}
+            onClick={collectPage}
+          >
+            Collect LinkedIn Results From This Page
+          </button>
         </Section>
       )}
 

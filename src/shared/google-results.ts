@@ -14,6 +14,7 @@ export interface ResultCard {
 const PROFILE_LINK = 'a[href*="linkedin.com/in/"]';
 const RESULT_CONTAINER = 'div.g, div[data-hveid], div[jscontroller]';
 const MAX_TEXT = 1000;
+const NON_RESULT_AREA = '[role="tablist"], [role="navigation"], header';
 
 /** Google wraps some links as /url?q=<target>. Unwrap them so the real LinkedIn URL is used. */
 export function resolveResultHref(href: string): string {
@@ -30,6 +31,8 @@ export function findResultCards(doc: Document): ResultCard[] {
   for (const anchor of Array.from(doc.querySelectorAll<HTMLAnchorElement>(PROFILE_LINK))) {
     const container = anchor.closest(RESULT_CONTAINER) ?? anchor.parentElement;
     if (!container || seen.has(container)) continue;
+    // Organic results have a title heading and are not inside tabs, filters or navigation.
+    if (!container.querySelector('h3') || container.closest(NON_RESULT_AREA)) continue;
     // One button per result: skip a result that already has one, even via another of its links.
     if (container.querySelector('a[data-xray-ready="1"]')) continue;
     seen.add(container);

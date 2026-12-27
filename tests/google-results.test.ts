@@ -10,7 +10,7 @@ const RESULTS_HTML = `
     <a href="https://www.linkedin.com/in/jane-doe/?trk=sitelink">Jane's profile again</a>
   </div>
   <div class="g" data-hveid="2">
-    <a href="/url?q=https://www.linkedin.com/in/john-smith/&sa=U">John Smith - Accountant</a>
+    <a href="/url?q=https://www.linkedin.com/in/john-smith/&sa=U"><h3>John Smith - Accountant</h3></a>
     <div>CPA license holder.   Chicago,   Illinois</div>
   </div>
   <div class="g" data-hveid="3">
@@ -50,7 +50,24 @@ describe('Google results reader', () => {
   });
 
   it('caps snippet length so large containers do not flood storage', () => {
-    document.body.innerHTML = `<div class="g"><a href="https://www.linkedin.com/in/big/">x</a><div>${'word '.repeat(500)}</div></div>`;
+    document.body.innerHTML = `<div class="g"><a href="https://www.linkedin.com/in/big/"><h3>x</h3></a><div>${'word '.repeat(500)}</div></div>`;
     expect(findResultCards(document)[0]?.text.length).toBeLessThanOrEqual(1000);
+  });
+});
+
+describe('collect from the Google page (side panel button)', () => {
+  it('collects every organic LinkedIn result once, skipping tiles and tabs', async () => {
+    const { collectGoogleProfileLinks } = await import('../src/sidepanel/collect');
+    document.body.innerHTML = `
+      <div role="tablist"><a href="https://www.linkedin.com/in/tab-link/">All</a></div>
+      <div class="g"><a href="https://www.linkedin.com/in/jane-doe/"><h3>Jane Doe - CEO</h3></a><div>PhD Physics</div></div>
+      <div class="g"><a href="/url?q=https://www.linkedin.com/in/john-smith/&sa=U"><h3>John Smith</h3></a><div>CPA</div></div>
+      <div><a href="https://www.linkedin.com/in/image-tile/"><img alt="x"></a></div>`;
+    const results = collectGoogleProfileLinks();
+    expect(results.map((r) => r.url)).toEqual([
+      'https://www.linkedin.com/in/jane-doe/',
+      'https://www.linkedin.com/in/john-smith/',
+    ]);
+    expect(results[0]?.text).toContain('PhD Physics');
   });
 });

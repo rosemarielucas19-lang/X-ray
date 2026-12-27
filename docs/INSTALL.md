@@ -64,6 +64,7 @@ AI analyzers send job descriptions and the captured public snippets to the provi
    - **Open Search** opens the Google query in a new tab (only when you click).
    - **Copy Query** copies the query text.
    - On a Google results page, each LinkedIn profile result gets a **Save to finder** button. Clicking it saves that one result's link and snippet for the current person and analyzes it. Only the result you click is read.
+   - In the side panel, **Collect LinkedIn Results From This Page** reads every LinkedIn profile result on the Google search page in the active tab, once, when you click. It does not visit other pages. Results are analyzed as one batch.
    - Or, in the Google results, copy LinkedIn profile links. Then either:
      - right-click a LinkedIn profile link and choose **Save LinkedIn Profile**, or
      - paste one or more links into the **Paste profile links** box and click **Save Links and Analyze**.

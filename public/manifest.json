@@ -4,8 +4,12 @@
   "version": "1.0.0",
   "description": "Builds Google X-ray searches for people in a list, captures public LinkedIn profiles you choose, and matches their documented qualifications to AfterQuery jobs.",
   "minimum_chrome_version": "116",
-  "permissions": ["storage", "contextMenus", "identity", "sidePanel"],
+  "permissions": ["storage", "contextMenus", "identity", "sidePanel", "scripting"],
   "host_permissions": [
+    "https://www.google.com/search*",
+    "https://www.google.co.uk/search*",
+    "https://www.google.ca/search*",
+    "https://www.google.com.au/search*",
     "https://sheets.googleapis.com/*",
     "http://localhost:11434/*",
     "https://api.anthropic.com/*",
