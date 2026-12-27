@@ -24,6 +24,8 @@ npm run build   # type-check, then produce ./dist
 
 After each rebuild, click the reload icon on the extension card.
 
+To update to the latest version from GitHub, run `npm run update`. It pulls the latest code, installs dependencies, and rebuilds `dist/`. Then reload the extension in `chrome://extensions`. Chrome never updates an unpacked extension by itself.
+
 ## 3. Google Sheets sign-in (optional, needed only for Sheets import/export)
 
 Chrome needs an OAuth client for the extension itself.

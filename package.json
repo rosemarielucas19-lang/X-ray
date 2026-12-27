@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "update": "git pull --ff-only && npm install && npm run build && echo 'Built. Now click reload on the extension in chrome://extensions.'"
   },
   "dependencies": {
     "@e965/xlsx": "^0.20.3",
