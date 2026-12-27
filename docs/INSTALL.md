@@ -58,7 +58,7 @@ AI analyzers send job descriptions and the captured public snippets to the provi
 
 ## 5. Daily workflow
 
-1. **Import → People list**: upload the CSV/XLSX, paste TSV rows, add one person, or import from Google Sheets. Required columns: `Full Name`, `User ID`. Optional: `Issue URL`, `Country`, `Age`. Each new person gets a search query automatically.
+1. **Import → People list**: upload the CSV/XLSX, paste TSV rows, add one person, or import from Google Sheets. Required columns: `User ID` and either `Full Name` or both `First Name` and `Last Name` (the full name is built from them). Optional: `Issue URL`, `Country`, `Age`. Each new person gets a search query automatically.
 2. **Import → AfterQuery jobs**: upload the job file. Required column: `Description`. Optional: `Job ID`, `Job Title`, `Issue URL`.
 3. **Search**:
    - **Open Search** opens the Google query in a new tab (only when you click).
@@ -84,7 +84,7 @@ Every export has exactly six columns, in this order:
 | Symptom | Fix |
 | --- | --- |
 | "Could not read Google Sheet" or sign-in error | Check the OAuth client ID and that the extension ID matches the client; reload the extension. |
-| "Missing required column(s)" | Rename the headers to `Full Name` and `User ID`. |
+| "Missing required column(s)" | Include `User ID` and either `Full Name` or both `First Name` and `Last Name`. |
 | Right-click capture says "No pending search" | Import a people list first. |
 | Right-click capture says "Not a LinkedIn profile URL" | Only `linkedin.com/in/<name>` links are accepted (company, job and feed pages are not). |
 | Ollama errors | Make sure `ollama serve` is running and `OLLAMA_ORIGINS` allows the extension. |

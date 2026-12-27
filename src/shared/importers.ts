@@ -19,6 +19,8 @@ export interface ImportResult<T> {
 /** Header aliases, compared after lowercasing and collapsing spaces, underscores and dashes. */
 const PERSON_ALIASES = {
   fullName: ['full name', 'fullname', 'name'],
+  firstName: ['first name', 'firstname', 'first', 'given name'],
+  lastName: ['last name', 'lastname', 'last', 'surname', 'family name'],
   userId: ['user id', 'userid', 'id'],
   issueUrl: ['issue url', 'issueurl', 'url'],
   country: ['country', 'location'],
@@ -94,11 +96,15 @@ export function rowsFromMatrix(matrix: string[][]): Row[] {
 export function parsePeople(rows: Row[]): ImportResult<PersonInput> {
   const headers = Object.keys(rows[0] ?? {});
   const mapping = mapHeaders(headers, PERSON_ALIASES);
-  const missing = (['fullName', 'userId'] as const).filter((f) => mapping[f] === undefined);
+  const hasName =
+    mapping.fullName !== undefined ||
+    mapping.firstName !== undefined ||
+    mapping.lastName !== undefined;
+  const missing: string[] = [];
+  if (!hasName) missing.push('Full Name (or First Name and Last Name)');
+  if (mapping.userId === undefined) missing.push('User ID');
   if (rows.length > 0 && missing.length > 0) {
-    throw new Error(
-      `Missing required column(s): ${missing.join(', ')}. Expected Full Name, User ID.`,
-    );
+    throw new Error(`Missing required column(s): ${missing.join(', ')}.`);
   }
 
   const items: PersonInput[] = [];
@@ -116,8 +122,12 @@ export function parsePeople(rows: Row[]): ImportResult<PersonInput> {
         return;
       }
     }
+    // Use "Full Name" when present; otherwise build it from First Name and Last Name.
+    const fullName =
+      cell(row, mapping, 'fullName') ||
+      [cell(row, mapping, 'firstName'), cell(row, mapping, 'lastName')].filter(Boolean).join(' ');
     const candidate = {
-      fullName: cell(row, mapping, 'fullName'),
+      fullName,
       userId: cell(row, mapping, 'userId'),
       issueUrl: cell(row, mapping, 'issueUrl') || undefined,
       country: cell(row, mapping, 'country') || undefined,

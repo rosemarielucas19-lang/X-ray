@@ -109,6 +109,24 @@ describe('people import', () => {
 
   it('fails clearly when required columns are missing', () => {
     expect(() => parsePeople(parseDelimitedText('Name,Country\nX,Y'))).toThrow(/User ID/);
+    expect(() => parsePeople(parseDelimitedText('User ID\n5'))).toThrow(/Full Name/);
+  });
+
+  it('builds the full name from separate first and last name columns', () => {
+    const rows = parseDelimitedText(
+      'First Name,Last Name,User ID,Country\nJohn,Smith,1001,United States\nAna,,1002,Peru\n,,1003,',
+    );
+    const { items, errors } = parsePeople(rows);
+    expect(items.map((p) => p.fullName)).toEqual(['John Smith', 'Ana']);
+    expect(items[0]).toMatchObject({ userId: '1001', country: 'United States' });
+    expect(errors.map((e) => e.row)).toEqual([4]);
+  });
+
+  it('accepts first_name / last_name headers and prefers Full Name when both exist', () => {
+    const rows = parseDelimitedText('first_name,last_name,Full Name,User ID\nJo,Lin,Joanna Lin,9');
+    expect(parsePeople(rows).items[0]?.fullName).toBe('Joanna Lin');
+    const onlyParts = parseDelimitedText('first_name,last_name,User ID\nJo,Lin,9');
+    expect(parsePeople(onlyParts).items[0]?.fullName).toBe('Jo Lin');
   });
 
   it('reads Google Sheets style matrices', () => {
