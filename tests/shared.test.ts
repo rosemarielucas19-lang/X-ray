@@ -56,16 +56,16 @@ describe('LinkedIn URL handling', () => {
 
 describe('query generation', () => {
   it('builds the documented X-ray query and encodes the Google URL', () => {
-    const query = buildXrayQuery({ fullName: 'John Smith', country: 'United States' });
+    const query = buildXrayQuery({ fullName: 'John Smith' });
     expect(query).toBe('site:linkedin.com/in/ "John Smith" "United States"');
     expect(buildGoogleSearchUrl(query)).toBe(
       'https://www.google.com/search?q=' + encodeURIComponent(query),
     );
   });
 
-  it('omits the country when absent and strips embedded quotes', () => {
+  it('always adds United States and strips embedded quotes', () => {
     expect(buildXrayQuery({ fullName: ' Ana "Ace"  Lee ' })).toBe(
-      'site:linkedin.com/in/ "Ana Ace Lee"',
+      'site:linkedin.com/in/ "Ana Ace Lee" "United States"',
     );
   });
 });

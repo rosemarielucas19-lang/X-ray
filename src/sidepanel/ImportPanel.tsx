@@ -29,7 +29,7 @@ async function readRowsFromFile(file: File): Promise<Row[]> {
   return parseDelimitedText(await file.text());
 }
 
-const EMPTY_SINGLE = { fullName: '', userId: '', country: '', age: '', issueUrl: '' };
+const EMPTY_SINGLE = { fullName: '', userId: '', age: '', issueUrl: '' };
 
 export function ImportPanel() {
   const db = getDb();
@@ -83,7 +83,6 @@ export function ImportPanel() {
     const parsed = PersonInputSchema.safeParse({
       fullName: single.fullName,
       userId: single.userId,
-      country: single.country || undefined,
       issueUrl: single.issueUrl || undefined,
       age: single.age === '' ? undefined : Number(single.age),
     });
@@ -135,7 +134,8 @@ export function ImportPanel() {
       <Section title="People list">
         <p className="text-[11px] text-slate-500">
           Columns: <code>Full Name, User ID</code> (required), <code>Issue URL, Country, Age</code>{' '}
-          (optional). CSV, TSV, XLSX and Google Sheets are supported.
+          (Country is not used; every search is United States) (optional). CSV, TSV, XLSX and Google
+          Sheets are supported.
         </p>
         <label className="label" htmlFor="people-file">
           Upload CSV / XLSX / TSV
@@ -181,12 +181,6 @@ export function ImportPanel() {
             placeholder="User ID *"
             value={single.userId}
             onChange={(e) => setSingle({ ...single, userId: e.target.value })}
-          />
-          <input
-            className="input"
-            placeholder="Country"
-            value={single.country}
-            onChange={(e) => setSingle({ ...single, country: e.target.value })}
           />
           <input
             className="input"

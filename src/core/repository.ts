@@ -1,5 +1,5 @@
 import type { QualificationAnalyzer } from '../shared/analyzers';
-import { buildXrayQuery } from '../shared/query';
+import { buildXrayQuery, SEARCH_COUNTRY } from '../shared/query';
 import { pairKey, parseLinkedInProfileUrl, profileKey } from '../shared/linkedin';
 import { stableHash } from '../shared/util';
 import type {
@@ -38,8 +38,8 @@ export async function importPeople(
       await db.searches.add({
         userId: input.userId,
         fullName: input.fullName,
-        country: input.country,
-        query: buildXrayQuery(input),
+        country: SEARCH_COUNTRY,
+        query: buildXrayQuery({ fullName: input.fullName }),
         status: 'pending',
         order,
         updatedAt: now,
