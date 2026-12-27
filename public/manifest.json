@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "AfterQuery X-Ray Professional Finder",
+  "version": "1.0.0",
+  "description": "Builds Google X-ray searches for people in a list, captures public LinkedIn profiles you choose, and matches their documented qualifications to AfterQuery jobs.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "contextMenus", "identity", "sidePanel"],
+  "host_permissions": [
+    "https://sheets.googleapis.com/*",
+    "http://localhost:11434/*",
+    "https://api.anthropic.com/*",
+    "https://api.openai.com/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open X-Ray Professional Finder"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "oauth2": {
+    "client_id": "REPLACE_WITH_YOUR_OAUTH_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": ["https://www.googleapis.com/auth/spreadsheets"]
+  }
+}
