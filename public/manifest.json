@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AfterQuery X-Ray Professional Finder",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Builds Google X-ray searches for people in a list, captures public LinkedIn profiles you choose, and matches their documented qualifications to AfterQuery jobs.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "contextMenus", "identity", "sidePanel", "scripting"],
