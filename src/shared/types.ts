@@ -44,6 +44,8 @@ export interface ProfileRecord {
   url: string;
   source: ProfileSource;
   snippets: string[];
+  /** "us" when a US location was named, "unknown" when no location was named. */
+  locationStatus?: 'us' | 'unknown';
   createdAt: number;
 }
 

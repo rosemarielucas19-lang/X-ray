@@ -78,6 +78,7 @@ export async function saveProfileUrl(
   userId: string,
   rawUrl: string,
   source: ProfileSource,
+  locationStatus?: 'us' | 'unknown',
 ): Promise<SaveProfileResult> {
   const parsed = parseLinkedInProfileUrl(rawUrl);
   if (!parsed.ok) return { status: 'invalid', raw: rawUrl, reason: parsed.reason };
@@ -93,6 +94,7 @@ export async function saveProfileUrl(
     url: parsed.url,
     source,
     snippets: [],
+    locationStatus,
     createdAt: Date.now(),
   });
   return { status: 'saved', slug: parsed.slug, url: parsed.url };
