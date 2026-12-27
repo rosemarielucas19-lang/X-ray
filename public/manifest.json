@@ -24,5 +24,17 @@
   "oauth2": {
     "client_id": "REPLACE_WITH_YOUR_OAUTH_CLIENT_ID.apps.googleusercontent.com",
     "scopes": ["https://www.googleapis.com/auth/spreadsheets"]
-  }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.google.com/search*",
+        "https://www.google.co.uk/search*",
+        "https://www.google.ca/search*",
+        "https://www.google.com.au/search*"
+      ],
+      "js": ["content-google.js"],
+      "run_at": "document_idle"
+    }
+  ]
 }

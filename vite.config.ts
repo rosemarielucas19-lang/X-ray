@@ -16,6 +16,7 @@ export default defineConfig({
       input: {
         sidepanel: root('./sidepanel.html'),
         'service-worker': root('./src/background/service-worker.ts'),
+        'content-google': root('./src/content/google-results.ts'),
       },
       output: {
         entryFileNames: '[name].js',

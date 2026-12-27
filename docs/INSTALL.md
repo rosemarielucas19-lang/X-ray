@@ -48,11 +48,11 @@ Until step 3 is done, everything else still works; only the Google Sheets button
 
 The default **rule-based** analyzer needs nothing and sends no data anywhere.
 
-| Option | Setup | Notes |
-| --- | --- | --- |
-| Ollama (local) | Install Ollama, run `ollama pull llama3.1`, then `OLLAMA_ORIGINS=chrome-extension://* ollama serve` | Settings: URL `http://localhost:11434`, model name. |
-| Claude API | Anthropic API key | Settings: key and model (default `claude-haiku-5-5`). |
-| OpenAI API | OpenAI API key | Settings: key and model (default `gpt-4o-mini`). |
+| Option         | Setup                                                                                               | Notes                                                 |
+| -------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Ollama (local) | Install Ollama, run `ollama pull llama3.1`, then `OLLAMA_ORIGINS=chrome-extension://* ollama serve` | Settings: URL `http://localhost:11434`, model name.   |
+| Claude API     | Anthropic API key                                                                                   | Settings: key and model (default `claude-haiku-5-5`). |
+| OpenAI API     | OpenAI API key                                                                                      | Settings: key and model (default `gpt-4o-mini`).      |
 
 AI analyzers send job descriptions and the captured public snippets to the provider you choose. Keys are stored in the extension's local storage on this computer only.
 
@@ -63,7 +63,8 @@ AI analyzers send job descriptions and the captured public snippets to the provi
 3. **Search**:
    - **Open Search** opens the Google query in a new tab (only when you click).
    - **Copy Query** copies the query text.
-   - In the Google results, copy LinkedIn profile links. Then either:
+   - On a Google results page, each LinkedIn profile result gets a **Save to finder** button. Clicking it saves that one result's link and snippet for the current person and analyzes it. Only the result you click is read.
+   - Or, in the Google results, copy LinkedIn profile links. Then either:
      - right-click a LinkedIn profile link and choose **Save LinkedIn Profile**, or
      - paste one or more links into the **Paste profile links** box and click **Save Links and Analyze**.
    - Right-click selected text on a result and choose **Save selected text as X-ray evidence** to store it as evidence for the current person.
@@ -81,11 +82,11 @@ Every export has exactly six columns, in this order:
 
 ## Troubleshooting
 
-| Symptom | Fix |
-| --- | --- |
-| "Could not read Google Sheet" or sign-in error | Check the OAuth client ID and that the extension ID matches the client; reload the extension. |
-| "Missing required column(s)" | Include `User ID` and either `Full Name` or both `First Name` and `Last Name`. |
-| Right-click capture says "No pending search" | Import a people list first. |
-| Right-click capture says "Not a LinkedIn profile URL" | Only `linkedin.com/in/<name>` links are accepted (company, job and feed pages are not). |
-| Ollama errors | Make sure `ollama serve` is running and `OLLAMA_ORIGINS` allows the extension. |
-| No matches appear | Lower the **Minimum score** slider in Settings, or check that the job description states concrete qualifications (degrees, skills, certifications, years). |
+| Symptom                                               | Fix                                                                                                                                                        |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Could not read Google Sheet" or sign-in error        | Check the OAuth client ID and that the extension ID matches the client; reload the extension.                                                              |
+| "Missing required column(s)"                          | Include `User ID` and either `Full Name` or both `First Name` and `Last Name`.                                                                             |
+| Right-click capture says "No pending search"          | Import a people list first.                                                                                                                                |
+| Right-click capture says "Not a LinkedIn profile URL" | Only `linkedin.com/in/<name>` links are accepted (company, job and feed pages are not).                                                                    |
+| Ollama errors                                         | Make sure `ollama serve` is running and `OLLAMA_ORIGINS` allows the extension.                                                                             |
+| No matches appear                                     | Lower the **Minimum score** slider in Settings, or check that the job description states concrete qualifications (degrees, skills, certifications, years). |
