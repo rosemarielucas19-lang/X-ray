@@ -1,4 +1,5 @@
 import type { QualificationAnalyzer } from '../shared/analyzers';
+import { hasCareerSignal } from '../shared/career-match';
 import { checkLocation } from '../shared/location';
 import { nameMatches } from '../shared/name-match';
 import { splitCaptureBlocks, type CaptureBlock } from '../shared/paste';
@@ -20,6 +21,8 @@ export interface CaptureSummary {
   rejectedLocation: { url: string; country?: string }[];
   /** Results rejected because their text does not contain the person's name. */
   rejectedName: { url: string }[];
+  /** Results rejected because they show no professional role, employer or experience. */
+  rejectedCareer: { url: string }[];
   snippetsAdded: number;
   evidenceSaved: number;
   analysis: AnalysisSummary;
@@ -48,6 +51,7 @@ export async function captureText(
     invalid: [],
     rejectedLocation: [],
     rejectedName: [],
+    rejectedCareer: [],
     snippetsAdded: 0,
     evidenceSaved: 0,
     analysis: { evaluated: 0, reused: 0, matchesAdded: 0, errors: [] },
@@ -71,6 +75,12 @@ export async function captureText(
         for (const { url } of block.urls) summary.rejectedName.push({ url });
         continue;
       }
+    }
+
+    // Same rule as the name check: applies to result text, not to a bare link the user chose.
+    if (block.snippet && block.urls.length > 0 && !hasCareerSignal(block.snippet)) {
+      for (const { url } of block.urls) summary.rejectedCareer.push({ url });
+      continue;
     }
 
     const locationStatus = location.status === 'us' ? 'us' : 'unknown';
@@ -100,6 +110,9 @@ export function describeCapture(summary: CaptureSummary): string {
   if (summary.invalid.length) parts.push(`${summary.invalid.length} invalid`);
   if (summary.rejectedLocation.length) {
     parts.push(`${summary.rejectedLocation.length} rejected (not United States)`);
+  }
+  if (summary.rejectedCareer.length) {
+    parts.push(`${summary.rejectedCareer.length} rejected (no professional career shown)`);
   }
   if (summary.rejectedName.length) {
     parts.push(`${summary.rejectedName.length} rejected (name not in result)`);

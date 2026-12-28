@@ -65,3 +65,20 @@ describe('name check during capture', () => {
     expect(summary.saved).toBe(1);
   });
 });
+
+describe('career check during capture', () => {
+  it('rejects a matching name that shows no career', async () => {
+    const db = new XrayDatabase(`career-${Math.random()}`);
+    await db.open();
+    await importPeople(db, [{ fullName: 'Marcus Robertson', userId: 'c1' }]);
+    const summary = await captureText(
+      db,
+      'c1',
+      'https://www.linkedin.com/in/marcus-robertson-1/\nMarcus Robertson - Dallas, Texas',
+      new RuleBasedAnalyzer(),
+      'manual',
+    );
+    expect(summary.saved).toBe(0);
+    expect(summary.rejectedCareer).toHaveLength(1);
+  });
+});
