@@ -82,3 +82,17 @@ describe('career check during capture', () => {
     expect(summary.rejectedCareer).toHaveLength(1);
   });
 });
+
+describe('name check accepts initials', () => {
+  it('accepts an initial for the first name or the last name', () => {
+    expect(nameMatches('Marcus Robertson', 'M. Robertson - CEO')).toBe(true);
+    expect(nameMatches('Marcus Robertson', 'Marcus R. - CEO')).toBe(true);
+    expect(nameMatches('Marcus Robertson', 'M. R. - CEO')).toBe(true);
+  });
+
+  it('still rejects a different person, even with an initial', () => {
+    expect(nameMatches('Marcus Robertson', 'J. Robertson - CEO')).toBe(false); // wrong first initial
+    expect(nameMatches('Marcus Robertson', 'J. Smith - CEO')).toBe(false);
+    expect(nameMatches('Marcus Robertson', 'Marcus Johnson - CEO')).toBe(false);
+  });
+});
