@@ -92,4 +92,5 @@ Every export has exactly six columns, in this order:
 | Right-click capture says "No pending search"          | Import a people list first.                                                                                                                                |
 | Right-click capture says "Not a LinkedIn profile URL" | Only `linkedin.com/in/<name>` links are accepted (company, job and feed pages are not).                                                                    |
 | Ollama errors                                         | Make sure `ollama serve` is running and `OLLAMA_ORIGINS` allows the extension.                                                                             |
+| A result was rejected as "name not in result"         | The result text did not contain both the first and last name from your list. Check the name matches LinkedIn, or right-click the link to save it directly. |
 | No matches appear                                     | Lower the **Minimum score** slider in Settings, or check that the job description states concrete qualifications (degrees, skills, certifications, years). |
