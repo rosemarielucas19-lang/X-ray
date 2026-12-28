@@ -183,6 +183,7 @@ export function ResultsPanel() {
                     >
                       {m.fullName}
                     </a>
+                    <div className="text-[10px] text-slate-500">User ID {m.userId}</div>
                   </td>
                   <td className="pr-2">{m.jobTitle}</td>
                   <td className="text-right font-semibold">{m.score}</td>
