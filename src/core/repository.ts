@@ -1,5 +1,6 @@
 import type { QualificationAnalyzer } from '../shared/analyzers';
 import { buildXrayQuery, SEARCH_COUNTRY } from '../shared/query';
+import { careerOverlapsJob } from '../shared/career-match';
 import { pairKey, parseLinkedInProfileUrl, profileKey } from '../shared/linkedin';
 import { stableHash } from '../shared/util';
 import type {
@@ -139,6 +140,8 @@ export interface AnalysisSummary {
   evaluated: number;
   reused: number;
   matchesAdded: number;
+  /** Pairs skipped because the profile's career text shares no word with the job. */
+  careerMismatch: number;
   errors: string[];
 }
 
@@ -160,7 +163,13 @@ export async function analyzePerson(
     db.evidence.where('userId').equals(userId).toArray(),
     db.jobs.toArray(),
   ]);
-  const summary: AnalysisSummary = { evaluated: 0, reused: 0, matchesAdded: 0, errors: [] };
+  const summary: AnalysisSummary = {
+    evaluated: 0,
+    reused: 0,
+    matchesAdded: 0,
+    careerMismatch: 0,
+    errors: [],
+  };
   const extraText = freeText.map((e) => e.text);
 
   for (const profile of profiles) {
@@ -171,6 +180,20 @@ export async function analyzePerson(
       const prior = await db.evaluations.get(key);
       if (prior?.evidenceHash === hash) {
         summary.reused++;
+        continue;
+      }
+      // The profile's career text must share a meaningful word with the job before it can match.
+      if (!careerOverlapsJob(evidence, job, person.fullName)) {
+        await db.evaluations.put({
+          key,
+          userId,
+          evidenceHash: hash,
+          relevant: false,
+          score: 0,
+          updatedAt: Date.now(),
+        });
+        await db.matches.delete(key);
+        summary.careerMismatch++;
         continue;
       }
       try {

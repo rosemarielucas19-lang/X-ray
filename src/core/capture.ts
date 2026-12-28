@@ -54,7 +54,7 @@ export async function captureText(
     rejectedCareer: [],
     snippetsAdded: 0,
     evidenceSaved: 0,
-    analysis: { evaluated: 0, reused: 0, matchesAdded: 0, errors: [] },
+    analysis: { evaluated: 0, reused: 0, matchesAdded: 0, careerMismatch: 0, errors: [] },
   };
 
   for (const block of splitCaptureBlocks(text)) {
@@ -121,6 +121,9 @@ export function describeCapture(summary: CaptureSummary): string {
     parts.push(`${summary.snippetsAdded + summary.evidenceSaved} evidence item(s)`);
   }
   parts.push(`${summary.analysis.matchesAdded} new job match(es)`);
+  if (summary.analysis.careerMismatch) {
+    parts.push(`${summary.analysis.careerMismatch} job(s) skipped (no career overlap)`);
+  }
   if (summary.analysis.errors.length) {
     parts.push(`${summary.analysis.errors.length} analysis error(s)`);
   }

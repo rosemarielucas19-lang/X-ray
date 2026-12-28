@@ -159,9 +159,10 @@ describe('capturing profiles and duplicate prevention', () => {
       'paste',
     );
     // New evidence changes the hash, so the pairs are not reused and the analyzer must run.
-    await saveEvidence(db, 'p1', 'Fresh public snippet');
+    await saveEvidence(db, 'p1', 'Physicist at a research lab');
     const result = await analyzePerson(db, 'p1', failing);
-    expect(result.errors).toHaveLength(2);
+    // Only the Physicist job shares career words with the evidence, so one analysis runs.
+    expect(result.errors).toHaveLength(1);
     expect(result.evaluated).toBe(0);
   });
 });
