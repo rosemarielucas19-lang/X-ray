@@ -1,6 +1,7 @@
 import type { QualificationAnalyzer } from '../shared/analyzers';
 import { checkLocation } from '../shared/location';
-import { splitCaptureBlocks } from '../shared/paste';
+import { nameMatches } from '../shared/name-match';
+import { splitCaptureBlocks, type CaptureBlock } from '../shared/paste';
 import type { ProfileSource } from '../shared/types';
 import type { XrayDatabase } from './database';
 import {
@@ -17,15 +18,21 @@ export interface CaptureSummary {
   invalid: { raw: string; reason: string }[];
   /** Results rejected because they name a location outside the United States. */
   rejectedLocation: { url: string; country?: string }[];
+  /** Results rejected because their text does not contain the person's name. */
+  rejectedName: { url: string }[];
   snippetsAdded: number;
   evidenceSaved: number;
   analysis: AnalysisSummary;
 }
 
+const urlsOf = (block: CaptureBlock): string[] =>
+  block.urls.length ? block.urls.map((u) => u.url) : [''];
+
 /**
- * Processes captured text for one person: saves profile URLs, attaches snippets to their
- * profiles, stores URL-less text as evidence, then runs the analysis automatically.
- * Used by the context menu (a link or selected text) and by the paste box.
+ * Processes captured text for one person: checks location and name, saves profile URLs,
+ * attaches snippets to their profiles, stores URL-less text as evidence, then runs the
+ * analysis automatically. Used by the context menu, the paste box, the per-result button
+ * and the page collector.
  */
 export async function captureText(
   db: XrayDatabase,
@@ -34,11 +41,13 @@ export async function captureText(
   analyzer: QualificationAnalyzer,
   source: ProfileSource,
 ): Promise<CaptureSummary> {
+  const person = await db.people.get(userId);
   const summary: CaptureSummary = {
     saved: 0,
     duplicates: 0,
     invalid: [],
     rejectedLocation: [],
+    rejectedName: [],
     snippetsAdded: 0,
     evidenceSaved: 0,
     analysis: { evaluated: 0, reused: 0, matchesAdded: 0, errors: [] },
@@ -49,12 +58,22 @@ export async function captureText(
 
     const location = checkLocation(block.snippet ?? '');
     if (location.status === 'other') {
-      const urls = block.urls.length ? block.urls.map((u) => u.url) : [''];
-      for (const url of urls) summary.rejectedLocation.push({ url, country: location.country });
+      for (const url of urlsOf(block))
+        summary.rejectedLocation.push({ url, country: location.country });
       continue;
     }
-    const locationStatus = location.status === 'us' ? 'us' : 'unknown';
 
+    // The name check applies to result text (a snippet). A bare link the user pasted or
+    // right-clicked is an explicit choice, so it is not checked.
+    if (person && block.snippet && block.urls.length > 0) {
+      const checked = [...block.urls.map((u) => u.url), block.snippet].join(' ');
+      if (!nameMatches(person.fullName, checked)) {
+        for (const { url } of block.urls) summary.rejectedName.push({ url });
+        continue;
+      }
+    }
+
+    const locationStatus = location.status === 'us' ? 'us' : 'unknown';
     for (const { url, slug } of block.urls) {
       const result = await saveProfileUrl(db, userId, url, source, locationStatus);
       if (result.status === 'saved') summary.saved++;
@@ -82,11 +101,15 @@ export function describeCapture(summary: CaptureSummary): string {
   if (summary.rejectedLocation.length) {
     parts.push(`${summary.rejectedLocation.length} rejected (not United States)`);
   }
+  if (summary.rejectedName.length) {
+    parts.push(`${summary.rejectedName.length} rejected (name not in result)`);
+  }
   if (summary.snippetsAdded || summary.evidenceSaved) {
     parts.push(`${summary.snippetsAdded + summary.evidenceSaved} evidence item(s)`);
   }
   parts.push(`${summary.analysis.matchesAdded} new job match(es)`);
-  if (summary.analysis.errors.length)
+  if (summary.analysis.errors.length) {
     parts.push(`${summary.analysis.errors.length} analysis error(s)`);
+  }
   return parts.join(', ');
 }
