@@ -334,3 +334,22 @@ export async function clearResults(db: XrayDatabase): Promise<void> {
     },
   );
 }
+
+/**
+ * Removes one person and everything captured for them (search, profiles, evidence,
+ * evaluations and matches). Jobs and other people are not affected.
+ */
+export async function removePerson(db: XrayDatabase, userId: string): Promise<void> {
+  await db.transaction(
+    'rw',
+    [db.people, db.searches, db.profiles, db.evidence, db.evaluations, db.matches],
+    async () => {
+      await db.profiles.where('userId').equals(userId).delete();
+      await db.evidence.where('userId').equals(userId).delete();
+      await db.evaluations.where('userId').equals(userId).delete();
+      await db.matches.where('userId').equals(userId).delete();
+      await db.searches.delete(userId);
+      await db.people.delete(userId);
+    },
+  );
+}

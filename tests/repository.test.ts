@@ -11,6 +11,7 @@ import {
   importPeople,
   listMatches,
   listUnexportedMatches,
+  removePerson,
   markExported,
   saveEvidence,
   skipSearch,
@@ -221,5 +222,31 @@ describe('clearResults', () => {
     expect(await db.people.count()).toBe(1);
     expect(await db.jobs.count()).toBe(1);
     expect((await getProgress(db)).pending).toBe(1);
+  });
+});
+
+describe('removePerson', () => {
+  it('removes one person and their captured data, and leaves the others', async () => {
+    await importPeople(db, [
+      { fullName: 'Maya Rao', userId: 'U-1' },
+      { fullName: 'Leo Park', userId: 'U-2' },
+    ]);
+    await importJobs(db, [JOB_PHYSICS]);
+    await captureText(
+      db,
+      'U-1',
+      'Maya Rao - Physicist at Acme, PhD in Physics and Python\nhttps://www.linkedin.com/in/maya-rao-1/',
+      new RuleBasedAnalyzer(),
+      'manual',
+    );
+
+    await removePerson(db, 'U-1');
+
+    expect(await db.people.get('U-1')).toBeUndefined();
+    expect(await db.searches.get('U-1')).toBeUndefined();
+    expect(await db.profiles.where('userId').equals('U-1').count()).toBe(0);
+    expect(await db.matches.where('userId').equals('U-1').count()).toBe(0);
+    expect(await db.people.get('U-2')).toBeDefined();
+    expect(await db.jobs.count()).toBe(1);
   });
 });

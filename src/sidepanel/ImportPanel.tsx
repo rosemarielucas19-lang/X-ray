@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { getDb } from '../extension/db';
 import { getGoogleToken, bumpVersion } from '../extension/chrome-api';
-import { importJobs, importPeople } from '../core/repository';
+import { importJobs, importPeople, removePerson } from '../core/repository';
 import {
   parseDelimitedText,
   parseJobs,
@@ -14,6 +14,7 @@ import {
 import { PersonInputSchema } from '../shared/schemas';
 import { readSheetValues, buildRange } from '../shared/sheets';
 import { loadSettings } from '../extension/settings';
+import { useDataVersion, useQuery } from './hooks';
 import { Message, Section } from './ui';
 
 type Notice = { tone: 'info' | 'ok' | 'error'; text: string };
@@ -33,6 +34,8 @@ const EMPTY_SINGLE = { fullName: '', userId: '', age: '', issueUrl: '' };
 
 export function ImportPanel() {
   const db = getDb();
+  const version = useDataVersion();
+  const people = useQuery(() => db.people.orderBy('order').toArray(), [version]);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState(false);
   const [pasted, setPasted] = useState('');
@@ -129,8 +132,46 @@ export function ImportPanel() {
     }, 'Could not read jobs file');
   }
 
+  function onRemovePerson(userId: string, name: string): void {
+    if (!window.confirm(`Remove ${name} (${userId}) and all their captured results?`)) return;
+    void guarded(async () => {
+      await removePerson(db, userId);
+      setNotice({ tone: 'ok', text: `Removed ${name}.` });
+    }, 'Could not remove person');
+  }
+
   return (
     <>
+      <Section title={`People (${people?.length ?? 0})`}>
+        {people && people.length === 0 && (
+          <p className="text-[11px] text-slate-500">No people yet. Import a file below.</p>
+        )}
+        {people && people.length > 0 && (
+          <div className="max-h-48 overflow-y-auto">
+            <table className="w-full text-left text-[11px]">
+              <tbody>
+                {people.map((person) => (
+                  <tr key={person.userId} className="border-t border-slate-100">
+                    <td className="py-1 pr-2">{person.fullName}</td>
+                    <td className="pr-2 text-slate-500">{person.userId}</td>
+                    <td className="text-right">
+                      <button
+                        type="button"
+                        className="text-red-600 hover:underline disabled:opacity-50"
+                        disabled={busy}
+                        onClick={() => onRemovePerson(person.userId, person.fullName)}
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Section>
+
       <Section title="People list">
         <p className="text-[11px] text-slate-500">
           Columns: <code>Full Name, User ID</code> (required), <code>Issue URL, Country, Age</code>{' '}
