@@ -30,7 +30,7 @@ npm run format    # Prettier
 
 ```
 public/manifest.json            MV3 manifest (copied into dist/)
-sidepanel.html, src/sidepanel/  React side panel: Search, Import, Results, Settings
+sidepanel.html, src/sidepanel/  React side panel: Search, People, Jobs, Results, Settings
 src/background/service-worker.ts  Context menus: Save LinkedIn Profile, Save selected text
 src/core/                       IndexedDB schema (Dexie), repository, capture pipeline
 src/shared/                     Pure logic: LinkedIn parsing, queries, importers,

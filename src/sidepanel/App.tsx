@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { QueuePanel } from './QueuePanel';
-import { ImportPanel } from './ImportPanel';
+import { PeoplePanel } from './PeoplePanel';
+import { JobsPanel } from './JobsPanel';
 import { ResultsPanel } from './ResultsPanel';
 import { SettingsPanel } from './SettingsPanel';
 
-type Tab = 'search' | 'import' | 'results' | 'settings';
+type Tab = 'search' | 'people' | 'jobs' | 'results' | 'settings';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'search', label: 'Search' },
-  { id: 'import', label: 'Import' },
+  { id: 'people', label: 'People' },
+  { id: 'jobs', label: 'Jobs' },
   { id: 'results', label: 'Results' },
   { id: 'settings', label: 'Settings' },
 ];
@@ -38,7 +40,8 @@ export function App() {
       </header>
       <main className="flex-1 space-y-3 overflow-y-auto p-3">
         {tab === 'search' && <QueuePanel />}
-        {tab === 'import' && <ImportPanel />}
+        {tab === 'people' && <PeoplePanel />}
+        {tab === 'jobs' && <JobsPanel />}
         {tab === 'results' && <ResultsPanel />}
         {tab === 'settings' && <SettingsPanel />}
       </main>

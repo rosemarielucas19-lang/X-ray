@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { getDb } from '../extension/db';
 import { getGoogleToken, bumpVersion } from '../extension/chrome-api';
-import { importJobs, importPeople, removePerson } from '../core/repository';
+import { importPeople, removeAllPeople, removePerson } from '../core/repository';
 import {
   parseDelimitedText,
-  parseJobs,
   parsePeople,
   parseWorkbook,
   rowsFromMatrix,
@@ -32,7 +31,7 @@ async function readRowsFromFile(file: File): Promise<Row[]> {
 
 const EMPTY_SINGLE = { fullName: '', userId: '', age: '', issueUrl: '' };
 
-export function ImportPanel() {
+export function PeoplePanel() {
   const db = getDb();
   const version = useDataVersion();
   const people = useQuery(() => db.people.orderBy('order').toArray(), [version]);
@@ -119,25 +118,25 @@ export function ImportPanel() {
     }, 'Could not read Google Sheet');
   }
 
-  function onJobFile(file: File | undefined): void {
-    if (!file) return;
-    void guarded(async () => {
-      const parsed = parseJobs(await readRowsFromFile(file));
-      const result = await importJobs(db, parsed.items);
-      setNotice({
-        tone: parsed.errors.length ? 'error' : 'ok',
-        text:
-          `Jobs: ${result.added} added, ${result.updated} updated.` + errorSummary(parsed.errors),
-      });
-    }, 'Could not read jobs file');
-  }
-
   function onRemovePerson(userId: string, name: string): void {
     if (!window.confirm(`Remove ${name} (${userId}) and all their captured results?`)) return;
     void guarded(async () => {
       await removePerson(db, userId);
       setNotice({ tone: 'ok', text: `Removed ${name}.` });
     }, 'Could not remove person');
+  }
+
+  function onRemoveAllPeople(): void {
+    if (
+      !window.confirm(
+        'Remove ALL people and all captured results? Jobs are kept. This cannot be undone.',
+      )
+    )
+      return;
+    void guarded(async () => {
+      await removeAllPeople(db);
+      setNotice({ tone: 'ok', text: 'All people removed.' });
+    }, 'Could not remove people');
   }
 
   return (
@@ -169,6 +168,16 @@ export function ImportPanel() {
               </tbody>
             </table>
           </div>
+        )}
+        {people && people.length > 0 && (
+          <button
+            type="button"
+            className="btn-secondary w-full"
+            disabled={busy}
+            onClick={onRemoveAllPeople}
+          >
+            Remove All People
+          </button>
         )}
       </Section>
 
@@ -267,20 +276,6 @@ export function ImportPanel() {
         >
           Import From Google Sheets
         </button>
-      </Section>
-
-      <Section title="AfterQuery jobs">
-        <p className="text-[11px] text-slate-500">
-          Columns: <code>Description</code> (required), <code>Job ID</code>, <code>Job Title</code>,{' '}
-          <code>Issue URL</code>. Re-importing a job with the same Job ID updates it.
-        </p>
-        <input
-          type="file"
-          accept=".csv,.tsv,.txt,.xlsx,.xls"
-          disabled={busy}
-          className="text-xs"
-          onChange={(e) => onJobFile(e.target.files?.[0])}
-        />
       </Section>
 
       {notice && <Message tone={notice.tone}>{notice.text}</Message>}

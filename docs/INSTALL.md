@@ -60,8 +60,8 @@ AI analyzers send job descriptions and the captured public snippets to the provi
 
 ## 5. Daily workflow
 
-1. **Import → People list**: upload the CSV/XLSX, paste TSV rows, add one person, or import from Google Sheets. Required columns: `User ID` and either `Full Name` or both `First Name` and `Last Name` (the full name is built from them). Optional: `Issue URL`, `Country`, `Age`. Each new person gets a search query automatically.
-2. **Import → AfterQuery jobs**: upload the job file. Required column: `Description`. Optional: `Job ID`, `Job Title`, `Issue URL`.
+1. **People tab**: upload the CSV/XLSX, paste TSV rows, add one person, or import from Google Sheets. The list shows each person with a **Remove** button, and **Remove All People** clears everyone. Required columns: `User ID` and either `Full Name` or both `First Name` and `Last Name` (the full name is built from them). Optional: `Issue URL`, `Country`, `Age`. Each new person gets a search query automatically.
+2. **Jobs tab**: upload the job file. Required column: `Description`. Optional: `Job ID`, `Job Title`, `Issue URL`. The list shows each job with a **Remove** button, and **Remove All Jobs** clears them all. Removing a job also removes its results.
 3. **Search**:
    - **Open Search** opens the Google query in a new tab (only when you click).
    - **Copy Query** copies the query text.

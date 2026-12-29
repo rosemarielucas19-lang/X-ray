@@ -353,3 +353,40 @@ export async function removePerson(db: XrayDatabase, userId: string): Promise<vo
     },
   );
 }
+
+/** Removes every person and all captured data. Jobs are kept. */
+export async function removeAllPeople(db: XrayDatabase): Promise<void> {
+  await db.transaction(
+    'rw',
+    [db.people, db.searches, db.profiles, db.evidence, db.evaluations, db.matches],
+    async () => {
+      await db.profiles.clear();
+      await db.evidence.clear();
+      await db.evaluations.clear();
+      await db.matches.clear();
+      await db.searches.clear();
+      await db.people.clear();
+    },
+  );
+}
+
+/**
+ * Removes one job and the analysis results and matches that refer to it. People and the
+ * captured profiles are kept.
+ */
+export async function removeJob(db: XrayDatabase, jobId: string): Promise<void> {
+  await db.transaction('rw', [db.jobs, db.evaluations, db.matches], async () => {
+    await db.evaluations.filter((e) => e.key.endsWith(`::${jobId}`)).delete();
+    await db.matches.where('jobId').equals(jobId).delete();
+    await db.jobs.delete(jobId);
+  });
+}
+
+/** Removes every job with its analysis results and matches. People are kept. */
+export async function removeAllJobs(db: XrayDatabase): Promise<void> {
+  await db.transaction('rw', [db.jobs, db.evaluations, db.matches], async () => {
+    await db.evaluations.clear();
+    await db.matches.clear();
+    await db.jobs.clear();
+  });
+}

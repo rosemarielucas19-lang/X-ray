@@ -11,6 +11,9 @@ import {
   importPeople,
   listMatches,
   listUnexportedMatches,
+  removeAllJobs,
+  removeAllPeople,
+  removeJob,
   removePerson,
   markExported,
   saveEvidence,
@@ -248,5 +251,64 @@ describe('removePerson', () => {
     expect(await db.matches.where('userId').equals('U-1').count()).toBe(0);
     expect(await db.people.get('U-2')).toBeDefined();
     expect(await db.jobs.count()).toBe(1);
+  });
+});
+
+describe('removeAllPeople', () => {
+  it('removes every person and their data, and keeps the jobs', async () => {
+    await importPeople(db, [
+      { fullName: 'Maya Rao', userId: 'U-1' },
+      { fullName: 'Leo Park', userId: 'U-2' },
+    ]);
+    await importJobs(db, [JOB_PHYSICS]);
+    await captureText(
+      db,
+      'U-1',
+      'Maya Rao - Physicist at Acme, PhD in Physics and Python\nhttps://www.linkedin.com/in/maya-rao-1/',
+      new RuleBasedAnalyzer(),
+      'manual',
+    );
+
+    await removeAllPeople(db);
+
+    expect(await db.people.count()).toBe(0);
+    expect(await db.searches.count()).toBe(0);
+    expect(await db.profiles.count()).toBe(0);
+    expect(await db.matches.count()).toBe(0);
+    expect(await db.jobs.count()).toBe(1);
+  });
+});
+
+describe('removeJob and removeAllJobs', () => {
+  it('removes one job with its results and keeps the other job and the people', async () => {
+    await importPeople(db, [{ fullName: 'Maya Rao', userId: 'U-1' }]);
+    await importJobs(db, [JOB_PHYSICS, JOB_SQL]);
+    await captureText(
+      db,
+      'U-1',
+      'Maya Rao - Physicist at Acme, PhD in Physics and Python\nhttps://www.linkedin.com/in/maya-rao-1/',
+      new RuleBasedAnalyzer(),
+      'manual',
+    );
+
+    await removeJob(db, JOB_PHYSICS.id);
+
+    expect(await db.jobs.get(JOB_PHYSICS.id)).toBeUndefined();
+    expect(await db.jobs.get(JOB_SQL.id)).toBeDefined();
+    expect(await db.matches.where('jobId').equals(JOB_PHYSICS.id).count()).toBe(0);
+    expect(await db.evaluations.filter((e) => e.key.endsWith(`::${JOB_PHYSICS.id}`)).count()).toBe(
+      0,
+    );
+    expect(await db.people.count()).toBe(1);
+  });
+
+  it('removeAllJobs removes every job and keeps the people', async () => {
+    await importPeople(db, [{ fullName: 'Maya Rao', userId: 'U-1' }]);
+    await importJobs(db, [JOB_PHYSICS, JOB_SQL]);
+
+    await removeAllJobs(db);
+
+    expect(await db.jobs.count()).toBe(0);
+    expect(await db.people.count()).toBe(1);
   });
 });
