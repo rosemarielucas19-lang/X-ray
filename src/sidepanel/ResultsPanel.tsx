@@ -4,6 +4,7 @@ import { getGoogleToken, bumpVersion } from '../extension/chrome-api';
 import { loadSettings } from '../extension/settings';
 import {
   analyzePerson,
+  clearResults,
   listMatches,
   listUnexportedMatches,
   markExported,
@@ -61,6 +62,15 @@ export function ResultsPanel() {
           `Analysis complete. ${added} new match(es).` +
           (errors.length ? ` ${errors.length} error(s), first: ${errors[0]}` : ''),
       });
+    });
+  }
+
+  function clearAll(): void {
+    if (!window.confirm('Clear all captured results and matches? People and jobs are kept.'))
+      return;
+    void guarded(async () => {
+      await clearResults(db);
+      setNotice({ tone: 'ok', text: 'All results cleared. Every person is pending again.' });
     });
   }
 
@@ -162,6 +172,9 @@ export function ResultsPanel() {
           </button>
           <button type="button" className="btn-secondary" disabled={busy} onClick={reanalyzeAll}>
             Re-run Analysis
+          </button>
+          <button type="button" className="btn-secondary" disabled={busy} onClick={clearAll}>
+            Clear All Results
           </button>
         </div>
       </Section>

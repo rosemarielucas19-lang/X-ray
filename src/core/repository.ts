@@ -312,3 +312,25 @@ export async function markExported(
 ): Promise<void> {
   await db.matches.bulkUpdate(keys.map((key) => ({ key, changes: { sheetsExportedAt: at } })));
 }
+
+/**
+ * Clears every captured result (profiles, evidence, evaluations and matches). People and jobs
+ * stay, and every person's search goes back to pending so matching can start again.
+ */
+export async function clearResults(db: XrayDatabase): Promise<void> {
+  await db.transaction(
+    'rw',
+    [db.profiles, db.evidence, db.evaluations, db.matches, db.searches],
+    async () => {
+      await db.profiles.clear();
+      await db.evidence.clear();
+      await db.evaluations.clear();
+      await db.matches.clear();
+      await db.searches.toCollection().modify((search) => {
+        search.status = 'pending';
+        delete search.completedAt;
+        search.updatedAt = Date.now();
+      });
+    },
+  );
+}

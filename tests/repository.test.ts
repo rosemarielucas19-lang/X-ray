@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { XrayDatabase } from '../src/core/database';
 import {
   analyzePerson,
+  clearResults,
   completeSearch,
   getActiveSearch,
   getNextSearch,
@@ -194,5 +195,31 @@ describe('jobs and exports', () => {
       pending.map((m) => m.key),
     );
     expect(await listUnexportedMatches(db)).toHaveLength(0);
+  });
+});
+
+describe('clearResults', () => {
+  it('removes captured results, keeps people and jobs, and resets searches to pending', async () => {
+    await importPeople(db, [{ fullName: 'Maya Rao', userId: 'U-1' }]);
+    await importJobs(db, [JOB_PHYSICS]);
+    await captureText(
+      db,
+      'U-1',
+      'Maya Rao - Physicist at Acme, PhD in Physics and Python\nhttps://www.linkedin.com/in/maya-rao-1/',
+      new RuleBasedAnalyzer(),
+      'manual',
+    );
+    await completeSearch(db, 'U-1');
+    expect((await listMatches(db)).length).toBeGreaterThan(0);
+
+    await clearResults(db);
+
+    expect(await db.profiles.count()).toBe(0);
+    expect(await db.evidence.count()).toBe(0);
+    expect(await db.evaluations.count()).toBe(0);
+    expect(await db.matches.count()).toBe(0);
+    expect(await db.people.count()).toBe(1);
+    expect(await db.jobs.count()).toBe(1);
+    expect((await getProgress(db)).pending).toBe(1);
   });
 });
