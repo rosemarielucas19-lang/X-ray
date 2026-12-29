@@ -118,6 +118,15 @@ export function ResultsPanel() {
   const count = matches?.length ?? 0;
   const peopleCount = new Set(matches?.map((m) => m.userId)).size;
   const top = [...(matches ?? [])].sort((a, b) => b.score - a.score).slice(0, 200);
+  // Number each LinkedIn profile of the same person (#1, #2, ...) so look-alike names can be told apart.
+  const urlsByUser = new Map<string, Set<string>>();
+  for (const m of matches ?? []) {
+    const set = urlsByUser.get(m.userId) ?? new Set<string>();
+    set.add(m.linkedinUrl);
+    urlsByUser.set(m.userId, set);
+  }
+  const profileNumber = (userId: string, url: string): number =>
+    [...(urlsByUser.get(userId) ?? [])].sort().indexOf(url) + 1;
 
   return (
     <>
@@ -183,7 +192,13 @@ export function ResultsPanel() {
                     >
                       {m.fullName}
                     </a>
-                    <div className="text-[10px] text-slate-500">User ID {m.userId}</div>
+                    <span className="ml-1 rounded bg-slate-200 px-1 text-[9px] text-slate-600">
+                      #{profileNumber(m.userId, m.linkedinUrl)}
+                    </span>
+                    <div className="truncate text-[10px] text-slate-400" title={m.linkedinUrl}>
+                      {m.linkedinUrl.replace(/^.*\/in\//, '').replace(/\/$/, '')}
+                    </div>
+                    <div className="text-[10px] text-slate-500">{m.userId}</div>
                   </td>
                   <td className="pr-2">{m.jobTitle}</td>
                   <td className="text-right font-semibold">{m.score}</td>

@@ -176,7 +176,8 @@ export async function analyzePerson(
     const evidence = [person.fullName, ...profile.snippets, ...extraText].join('\n');
     for (const job of jobs) {
       const key = pairKey(userId, profile.slug, job.id);
-      const hash = stableHash(`${evidence}\u0000${job.description}`);
+      // The analyzer is part of the key, so switching analyzers re-scores instead of reusing old results.
+      const hash = stableHash(`${analyzer.name}\u0000${evidence}\u0000${job.description}`);
       const prior = await db.evaluations.get(key);
       if (prior?.evidenceHash === hash) {
         summary.reused++;

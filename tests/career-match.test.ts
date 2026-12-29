@@ -6,6 +6,8 @@ describe('hasCareerSignal', () => {
     expect(hasCareerSignal('Marcus Robertson - CEO · Location: White Plains')).toBe(true);
     expect(hasCareerSignal('Jane Doe - Data Scientist at Acme Corp')).toBe(true);
     expect(hasCareerSignal('CEO · Experience: North American Tree Care')).toBe(true);
+    expect(hasCareerSignal('Jane Doe - Software Engineer @ Google')).toBe(true);
+    expect(hasCareerSignal('Jane Doe · @Acme Corp')).toBe(true);
   });
 
   it('rejects results with no professional information', () => {

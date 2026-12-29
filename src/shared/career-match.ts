@@ -60,8 +60,11 @@ const CAREER_SIGNALS = new RegExp(
   'i',
 );
 
+/** "Title @ Company" is the same as "Title at Company"; \b cannot match a bare @, so test it apart. */
+const AT_SIGN_EMPLOYER = /@\s*[A-Za-z]/;
+
 export function hasCareerSignal(text: string): boolean {
-  return CAREER_SIGNALS.test(text);
+  return CAREER_SIGNALS.test(text) || AT_SIGN_EMPLOYER.test(text);
 }
 
 const STOP_WORDS = new Set([
